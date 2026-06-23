@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Меню</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #faf9f7;
+      color: #1a1a1a;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+    .updated { color: #888; font-size: 13px; margin-bottom: 24px; }
+    .category { margin-bottom: 28px; }
+    h2 {
+      font-size: 18px; font-weight: 600; color: #666;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 12px; padding-bottom: 6px;
+      border-bottom: 1px solid #e0ddd9;
+    }
+    .item {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 8px 0; gap: 12px;
+    }
+    .item-info { flex: 1; }
+    .item-name { font-size: 16px; font-weight: 500; }
+    .item-desc { font-size: 13px; color: #888; margin-top: 1px; }
+    .item-price {
+      font-size: 16px; font-weight: 600; white-space: nowrap;
+      color: #c8a96e;
+    }
+    .loading { text-align: center; padding: 48px; color: #888; }
+    .error { text-align: center; padding: 48px; color: #c0392b; }
+  </style>
+</head>
+<body>
+  <h1 id="title">Меню</h1>
+  <p class="updated" id="updated"></p>
+  <div id="content"><p class="loading">Загрузка…</p></div>
+
+  <script>
+    fetch('data/drinks.json')
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(data => {
+        document.getElementById('title').textContent = data.title;
+        document.getElementById('updated').textContent = 'Обновлено: ' + data.updated;
+        const container = document.getElementById('content');
+        container.innerHTML = '';
+        data.categories.forEach(cat => {
+          const sec = document.createElement('div');
+          sec.className = 'category';
+          sec.innerHTML = '<h2>' + cat.name + '</h2>' +
+            cat.items.map(item =>
+              '<div class="item">' +
+                '<div class="item-info">' +
+                  '<div class="item-name">' + item.name + '</div>' +
+                  (item.desc ? '<div class="item-desc">' + item.desc + '</div>' : '') +
+                '</div>' +
+                '<div class="item-price">' + item.price + ' ₽</div>' +
+              '</div>'
+            ).join('');
+          container.appendChild(sec);
+        });
+      })
+      .catch(err => {
+        document.getElementById('content').innerHTML =
+          '<p class="error">Ошибка загрузки меню: ' + err.message + '</p>';
+      });
+  </script>
+</body>
+</html>
